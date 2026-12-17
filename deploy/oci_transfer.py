@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the fixed reviewed OCI graph; never include registry credentials."""
+"""Package an explicitly reviewed OCI graph; never include registry credentials."""
 import hashlib
 import json
 from pathlib import Path
@@ -7,9 +7,7 @@ import re
 import sys
 import tarfile
 
-DIGEST = 'sha256:160bdcbd2bad1e4f025ad4bc5cd49dec763ab2976af14848fbc2e4a381fe7a62'
-COMMIT = 'cc73d149fe3e783a3631c4fd9ee599894c1fff92'
-REPOSITORY = 'ghcr.io/kernscale/kernscale-trading'
+REPOSITORY = 'ghcr.io/openrenascent/kernscale-trading'
 INDEX = 'application/vnd.oci.image.index.v1+json'
 MANIFEST = 'application/vnd.oci.image.manifest.v1+json'
 
@@ -24,8 +22,10 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def verify_layout(layout, expected=DIGEST, commit=COMMIT):
+def verify_layout(layout, expected, commit):
     """Validate every stored blob and recursively traverse the original graph."""
+    require(re.fullmatch(r'sha256:[a-f0-9]{64}', expected), 'Exact reviewed digest required')
+    require(re.fullmatch(r'[a-f0-9]{40}', commit), 'Exact reviewed source commit required')
     require(layout.is_dir() and not layout.is_symlink(), 'Unsafe layout root')
     files = []
     for path in layout.rglob('*'):
@@ -88,7 +88,7 @@ def verify_layout(layout, expected=DIGEST, commit=COMMIT):
     require(config.get('User') == 'kernscale', 'Reviewed runtime user required')
     labels = config.get('Labels', {})
     expected_labels = {'org.opencontainers.image.revision': commit,
-                       'org.opencontainers.image.source': 'https://github.com/kernscale/Kernscale-Trading',
+                       'org.opencontainers.image.source': 'https://github.com/OpenRenascent/Kernscale-Trading',
                        'org.opencontainers.image.ref.name': 'main',
                        'org.opencontainers.image.version': 'sha-' + commit}
     require(all(labels.get(key) == value for key, value in expected_labels.items()),
@@ -100,19 +100,19 @@ def verify_layout(layout, expected=DIGEST, commit=COMMIT):
                             'verifiedReferencedBlobs': len(seen), 'storedBlobs': sum(
                                 path.parent.name == 'sha256' for path in files),
                             'actualConfigUser': config['User'],
-                            'identityBasis': 'Fixed reviewed OCI graph; named user alone does not prove UID',
+                            'identityBasis': 'Reviewed OCI graph; named user alone does not prove UID',
                             'runtimeAccepted': False}
 
 
-def package(layout, output):
-    wrapper, files, receipt = verify_layout(layout)
+def package(layout, output, expected, commit):
+    wrapper, files, receipt = verify_layout(layout, expected, commit)
     require(not output.exists(), 'Output must be new')
     require(layout.resolve() != output.resolve() and layout.resolve() not in output.resolve().parents,
             'Output must be outside layout')
     wrapper['manifests'][0].setdefault('annotations', {})['io.containerd.image.name'] = receipt['image']
     (layout / 'index.json').write_text(json.dumps(wrapper, separators=(',', ':')) + '\n')
     # Recheck after the only permitted mutation; original content digests are unchanged.
-    verify_layout(layout)
+    verify_layout(layout, expected, commit)
     output.mkdir(mode=0o700, parents=True)
     archive = output / 'image.oci.tar'
     with tarfile.open(archive, 'w', format=tarfile.PAX_FORMAT) as stream:
@@ -126,7 +126,7 @@ def package(layout, output):
 
 if __name__ == '__main__':
     try:
-        require(len(sys.argv) == 3, 'Expected layout and new output directory')
-        package(Path(sys.argv[1]), Path(sys.argv[2]))
+        require(len(sys.argv) == 5, 'Expected layout, new output directory, digest and source commit')
+        package(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4])
     except (ValueError, OSError, KeyError, TypeError, RecursionError):
-        raise SystemExit('Fixed OCI transfer verification failed') from None
+        raise SystemExit('Reviewed OCI transfer verification failed') from None

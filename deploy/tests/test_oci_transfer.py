@@ -5,7 +5,6 @@ from pathlib import Path
 import tempfile
 import tarfile
 import unittest
-from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location('oci_transfer', Path(__file__).parents[1] / 'oci_transfer.py')
 transfer = importlib.util.module_from_spec(SPEC)
@@ -21,7 +20,7 @@ class TransferTest(unittest.TestCase):
         (self.root / 'oci-layout').write_text('{"imageLayoutVersion":"1.0.0"}')
         self.commit = 'a' * 40
         labels = {'org.opencontainers.image.revision': self.commit,
-                  'org.opencontainers.image.source': 'https://github.com/kernscale/Kernscale-Trading',
+                  'org.opencontainers.image.source': 'https://github.com/OpenRenascent/Kernscale-Trading',
                   'org.opencontainers.image.ref.name': 'main',
                   'org.opencontainers.image.version': 'sha-' + self.commit,
                   'org.opencontainers.image.created': '2026-11-17T00:00:00Z'}
@@ -96,12 +95,9 @@ class TransferTest(unittest.TestCase):
 
     def test_package_preserves_original_blobs_and_contains_only_layout(self):
         before = {p.name: p.read_bytes() for p in (self.root / 'blobs/sha256').iterdir()}
-        original_verify = transfer.verify_layout
         output = self.root.parent / (self.root.name + '-transfer')
         self.addCleanup(lambda: __import__('shutil').rmtree(output, ignore_errors=True))
-        with patch.object(transfer, 'verify_layout', side_effect=lambda root:
-                          original_verify(root, self.target['digest'], self.commit)):
-            transfer.package(self.root, output)
+        transfer.package(self.root, output, self.target['digest'], self.commit)
         with tarfile.open(output / 'image.oci.tar') as archive:
             self.assertTrue(all(item.isfile() for item in archive.getmembers()))
             wrapper = json.load(archive.extractfile('index.json'))

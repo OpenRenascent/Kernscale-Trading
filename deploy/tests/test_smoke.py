@@ -15,14 +15,14 @@ spec.loader.exec_module(m)
 class SmokeBoundaryTest(unittest.TestCase):
     def environment(self):
         return {'GITHUB_ACTIONS': 'true', 'RUNNER_OS': 'Linux',
-                'GITHUB_REPOSITORY': 'kernscale/Kernscale-Trading',
+                'GITHUB_REPOSITORY': 'OpenRenascent/Kernscale-Trading',
                 'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '2',
                 'GITHUB_SHA': 'a' * 40, 'IMAGE_DIGEST': 'sha256:' + 'b' * 64}
 
     def test_exact_ci_guard(self):
         prefix, image, commit = m.guard(self.environment(), 'Linux')
         self.assertEqual(prefix, 'kth-ci-123-2')
-        self.assertEqual(image, 'ghcr.io/kernscale/kernscale-trading@sha256:' + 'b' * 64)
+        self.assertEqual(image, 'ghcr.io/openrenascent/kernscale-trading@sha256:' + 'b' * 64)
         self.assertEqual(commit, 'a' * 40)
 
     def test_guard_rejects_local_wrong_repo_and_malformed_identity(self):
@@ -76,7 +76,7 @@ class SmokeBoundaryTest(unittest.TestCase):
             redis = root / 'redis.conf'
             redis.write_text('appendonly yes\n')
             environment = {'PATH': os.environ['PATH'], 'HOME': os.environ['HOME'], 'SLOT': 'blue',
-                'APP_IMAGE': 'ghcr.io/kernscale/kernscale-trading@sha256:' + 'a' * 64,
+                'APP_IMAGE': 'ghcr.io/openrenascent/kernscale-trading@sha256:' + 'a' * 64,
                 'COMMIT_SHA': 'b' * 40, 'ROUTE_PRIORITY': '1', 'RUNTIME_ENV_FILE': str(runtime),
                 'POSTGRES_ENV_FILE': str(runtime), 'REDIS_CONFIG_FILE': str(redis),
                 'POSTGRES_IMAGE': m.POSTGRES, 'REDIS_IMAGE': m.REDIS}
