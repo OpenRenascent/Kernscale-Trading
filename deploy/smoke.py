@@ -25,7 +25,7 @@ REDIS = 'redis:7@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b7012
 def guard(env, system):
     if env.get('GITHUB_ACTIONS') != 'true' or env.get('RUNNER_OS') != 'Linux' or system != 'Linux':
         raise ValueError('This smoke runs only on GitHub Actions Linux')
-    if env.get('GITHUB_REPOSITORY') != 'kernscale/Kernscale-Trading':
+    if env.get('GITHUB_REPOSITORY') != 'OpenRenascent/Kernscale-Trading':
         raise ValueError('Exact private source repository required')
     for key in ['GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT']:
         if not re.fullmatch(r'[1-9][0-9]{0,19}', env.get(key, '')):
@@ -34,7 +34,7 @@ def guard(env, system):
     if not re.fullmatch(r'[a-f0-9]{40}', commit) or not re.fullmatch(r'sha256:[a-f0-9]{64}', digest):
         raise ValueError('Exact immutable candidate required')
     return ('kth-ci-' + env['GITHUB_RUN_ID'] + '-' + env['GITHUB_RUN_ATTEMPT'],
-            'ghcr.io/kernscale/kernscale-trading@' + digest, commit)
+            'ghcr.io/openrenascent/kernscale-trading@' + digest, commit)
 
 
 def owned(labels, prefix, project=None):

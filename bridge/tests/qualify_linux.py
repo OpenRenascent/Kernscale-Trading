@@ -24,7 +24,7 @@ def require(condition):
 def guarded_paths(env, expected_sha, *, platform, uid):
     require(platform == 'linux' and uid == 0)
     required = {'GITHUB_ACTIONS': 'true', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
-                'GITHUB_REPOSITORY': 'kernscale/Kernscale-Trading', 'GITHUB_REF': 'refs/heads/main',
+                'GITHUB_REPOSITORY': 'OpenRenascent/Kernscale-Trading', 'GITHUB_REF': 'refs/heads/main',
                 'RUNNER_ENVIRONMENT': 'github-hosted', 'RUNNER_OS': 'Linux'}
     require(all(env.get(key) == value for key, value in required.items()))
     require(re.fullmatch('[0-9a-f]{40}', expected_sha or '') is not None and env.get('GITHUB_SHA') == expected_sha)

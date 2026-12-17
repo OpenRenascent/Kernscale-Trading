@@ -14,7 +14,7 @@ class LinuxQualificationGuards(unittest.TestCase):
     def setUp(self):
         self.sha = 'a' * 40
         self.env = {'GITHUB_ACTIONS': 'true', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
-                    'GITHUB_REPOSITORY': 'kernscale/Kernscale-Trading', 'GITHUB_REF': 'refs/heads/main',
+                    'GITHUB_REPOSITORY': 'OpenRenascent/Kernscale-Trading', 'GITHUB_REF': 'refs/heads/main',
                     'RUNNER_ENVIRONMENT': 'github-hosted', 'RUNNER_OS': 'Linux', 'GITHUB_SHA': self.sha,
                     'GITHUB_RUN_ID': '1234', 'GITHUB_RUN_ATTEMPT': '2'}
 
