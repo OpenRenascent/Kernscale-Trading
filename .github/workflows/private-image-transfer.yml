@@ -2,6 +2,15 @@ name: Transfer reviewed private OCI image
 
 on:
   workflow_dispatch:
+    inputs:
+      image_digest:
+        description: Reviewed immutable image digest (sha256:...)
+        required: true
+        type: string
+      source_commit:
+        description: Reviewed 40-character source commit from main
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -9,7 +18,7 @@ permissions:
 
 jobs:
   export:
-    if: github.repository == 'kernscale/Kernscale-Trading' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    if: github.repository == 'OpenRenascent/Kernscale-Trading' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Verify private owning repository
@@ -18,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(gh api repos/kernscale/Kernscale-Trading --jq '.private == true and .full_name == "kernscale/Kernscale-Trading"')" = true
+          test "$(gh api repos/OpenRenascent/Kernscale-Trading --jq '.private == true and .full_name == "OpenRenascent/Kernscale-Trading"')" = true
       - name: Check out transfer verifier
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -31,9 +40,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_ACTOR: ${{ github.actor }}
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          comparison="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${SOURCE_COMMIT}...main" --jq '.status')"
+          [[ "$comparison" == ahead || "$comparison" == identical ]]
           umask 077
           auth_dir="$(mktemp -d "$RUNNER_TEMP/oci-auth.XXXXXX")"
           layout_dir="$(mktemp -d "$RUNNER_TEMP/oci-layout.XXXXXX")"
@@ -41,10 +56,10 @@ jobs:
           printf '%s' "$GH_TOKEN" | skopeo login --authfile "$auth_dir/auth.json" --username "$GH_ACTOR" --password-stdin ghcr.io >/dev/null
           skopeo copy --src-authfile "$auth_dir/auth.json" --all --preserve-digests \
             --digestfile "$auth_dir/exported.digest" \
-            docker://ghcr.io/kernscale/kernscale-trading@sha256:160bdcbd2bad1e4f025ad4bc5cd49dec763ab2976af14848fbc2e4a381fe7a62 \
+            "docker://ghcr.io/openrenascent/kernscale-trading@${IMAGE_DIGEST}" \
             "oci:$layout_dir:candidate"
-          test "$(cat "$auth_dir/exported.digest")" = sha256:160bdcbd2bad1e4f025ad4bc5cd49dec763ab2976af14848fbc2e4a381fe7a62
-          python3 deploy/oci_transfer.py "$layout_dir" transfer
+          test "$(cat "$auth_dir/exported.digest")" = "$IMAGE_DIGEST"
+          python3 deploy/oci_transfer.py "$layout_dir" transfer "$IMAGE_DIGEST" "$SOURCE_COMMIT"
       - name: Upload private transfer archive and verification receipt
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

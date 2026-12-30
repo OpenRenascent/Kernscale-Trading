@@ -38,8 +38,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$RELEASE_REPOSITORY" = kernscale/Kernscale-Trading
-          test "$(gh api repos/kernscale/Kernscale-Trading --jq '.private == true and (.full_name | ascii_downcase) == "kernscale/kernscale-trading"')" = true
+          test "$RELEASE_REPOSITORY" = OpenRenascent/Kernscale-Trading
+          test "$(gh api repos/OpenRenascent/Kernscale-Trading --jq '.private == true and (.full_name | ascii_downcase) == "openrenascent/kernscale-trading"')" = true
           printf 'privateRepository=true\n'
       - name: Check out candidate
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -80,7 +80,7 @@ jobs:
             org.opencontainers.image.ref.name=${{ github.ref_name }}
             org.opencontainers.image.created=${{ steps.identity.outputs.created }}
             org.opencontainers.image.version=sha-${{ github.sha }}
-          tags: ghcr.io/kernscale/kernscale-trading:sha-${{ github.sha }}
+          tags: ghcr.io/openrenascent/kernscale-trading:sha-${{ github.sha }}
           cache-from: type=gha,scope=kernscale-trading
           cache-to: type=gha,mode=max,scope=kernscale-trading
       - name: Verify private package and actual immutable image
@@ -94,12 +94,12 @@ jobs:
           set -euo pipefail
           [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
           install -d -m 700 release
-          gh api orgs/kernscale/packages/container/kernscale-trading \
+          gh api orgs/OpenRenascent/packages/container/kernscale-trading \
             --jq '{name, visibility, repository: (if .repository == null then null else (.repository.full_name // "") end)}' > release/package-access.json
           jq -e '.name == "kernscale-trading" and .visibility == "private" and
-            (.repository == null or ((.repository | type) == "string" and (.repository | ascii_downcase) == "kernscale/kernscale-trading"))' \
+            (.repository == null or ((.repository | type) == "string" and (.repository | ascii_downcase) == "openrenascent/kernscale-trading"))' \
             release/package-access.json > /dev/null
-          IMAGE_REF="ghcr.io/kernscale/kernscale-trading@${IMAGE_DIGEST}"
+          IMAGE_REF="ghcr.io/openrenascent/kernscale-trading@${IMAGE_DIGEST}"
           docker pull --platform linux/amd64 "$IMAGE_REF"
           docker image inspect "$IMAGE_REF" \
             --format '{"RepoDigests":{{json .RepoDigests}},"Architecture":{{json .Architecture}},"Os":{{json .Os}},"Config":{"User":{{json .Config.User}},"Labels":{{json .Config.Labels}}}}' \
@@ -121,7 +121,7 @@ jobs:
           [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
           [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           install -d -m 700 release
-          jq -n --arg image "ghcr.io/kernscale/kernscale-trading@${IMAGE_DIGEST}" \
+          jq -n --arg image "ghcr.io/openrenascent/kernscale-trading@${IMAGE_DIGEST}" \
             --arg commit "$SOURCE_COMMIT" --arg repository "$SOURCE_REPOSITORY" \
             --arg ref "$SOURCE_REF" --arg created "$SOURCE_CREATED" \
             '{schemaVersion: 1, image: $image, sourceCommit: $commit, platform: "linux/amd64",

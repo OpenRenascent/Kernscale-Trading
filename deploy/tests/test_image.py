@@ -9,7 +9,7 @@ spec.loader.exec_module(m)
 
 
 class ImageEvidenceTest(unittest.TestCase):
-    image = 'ghcr.io/kernscale/kernscale-trading@sha256:' + 'a' * 64
+    image = 'ghcr.io/openrenascent/kernscale-trading@sha256:' + 'a' * 64
     commit = 'b' * 40
     created = '2026-11-17T00:00:00Z'
 
@@ -20,7 +20,7 @@ class ImageEvidenceTest(unittest.TestCase):
         return {'RepoDigests': [self.image], 'Architecture': 'amd64', 'Os': 'linux',
                 'Config': {'User': 'kernscale', 'Labels': {
                     'org.opencontainers.image.revision': self.commit,
-                    'org.opencontainers.image.source': 'https://github.com/kernscale/Kernscale-Trading',
+                    'org.opencontainers.image.source': 'https://github.com/OpenRenascent/Kernscale-Trading',
                     'org.opencontainers.image.ref.name': 'main',
                     'org.opencontainers.image.created': self.created,
                     'org.opencontainers.image.version': 'sha-' + self.commit}}}
@@ -33,7 +33,7 @@ class ImageEvidenceTest(unittest.TestCase):
     def test_private_exact_image_with_nullable_or_matching_repository(self):
         self.assertEqual(self.check()['repositoryAssociation'], 'omitted-by-rest-api')
         package = self.package()
-        package['repository'] = 'KERNSCALE/kernscale-trading'
+        package['repository'] = 'OPENRENASCENT/kernscale-trading'
         self.assertEqual(self.check(package)['repositoryAssociation'], 'matched')
         package.pop('repository')
         self.assertEqual(self.check(package)['repositoryAssociation'], 'omitted-by-rest-api')
@@ -52,7 +52,7 @@ class ImageEvidenceTest(unittest.TestCase):
                 self.check(package)
 
     def test_actual_digest_platform_and_root_rejected(self):
-        for key, value in [('RepoDigests', ['ghcr.io/kernscale/kernscale-trading@sha256:' + 'c' * 64]),
+        for key, value in [('RepoDigests', ['ghcr.io/openrenascent/kernscale-trading@sha256:' + 'c' * 64]),
                            ('RepoDigests', []), ('Architecture', 'arm64'), ('Os', 'windows')]:
             inspected = self.inspection()
             inspected[key] = value

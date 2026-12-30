@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 import re
 
-REPOSITORY = 'kernscale/Kernscale-Trading'
-IMAGE = r'ghcr\.io/kernscale/kernscale-trading@sha256:[a-f0-9]{64}'
+REPOSITORY = 'OpenRenascent/Kernscale-Trading'
+IMAGE = r'ghcr\.io/openrenascent/kernscale-trading@sha256:[a-f0-9]{64}'
 
 
 def verify(package, inspected, image, commit, created):

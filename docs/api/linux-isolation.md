@@ -84,12 +84,12 @@ or target-host acceptance. The manual CI receipt supplies that separate evidence
 ## Observed CI qualification
 
 Source `4c09102d9bb39b9d0fca84007679f72633b246ed` passed
-[manual run44091684938](https://github.com/kernscale/Kernscale-Trading/actions/runs/44091684938).
+[manual run44091684938](https://github.com/OpenRenascent/Kernscale-Trading/actions/runs/44091684938).
 Both identities passed every listed UID/GID, credential/environment, permission
 and detached-descendant cancellation check; cgroups emptied, executor status was
 `cancelled` and cleanup verified. The downloaded receipt records `qualified:true`
 and retains all five runtime/production exclusions as false. Same-source
-[source run44091684569](https://github.com/kernscale/Kernscale-Trading/actions/runs/44091684569)
+[source run44091684569](https://github.com/OpenRenascent/Kernscale-Trading/actions/runs/44091684569)
 passed116 selected PostgreSQL tests/549 assertions and52 SDK/API checks.
 
 Earlier runs44090900040 and44091343223 refused before resource creation because
@@ -102,7 +102,7 @@ under `.orchestration/cache/linux-isolation-<run-id>/`; successful logs are
 ## Clarification qualification
 
 Bridge source `70057523193f0751ead7519903acb6060fd122aa` passed
-[manual run 44169130318](https://github.com/kernscale/Kernscale-Trading/actions/runs/44169130318).
+[manual run 44169130318](https://github.com/OpenRenascent/Kernscale-Trading/actions/runs/44169130318).
 The protected copy additionally includes the exact clarification schema/channel
 helpers, with checked import origins. Both synthetic identities persisted an
 actual coordinator `waiting_for_input` question before cancellation; each question
