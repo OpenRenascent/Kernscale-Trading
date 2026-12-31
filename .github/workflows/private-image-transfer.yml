@@ -19,6 +19,7 @@ permissions:
 jobs:
   export:
     if: github.repository == 'OpenRenascent/Kernscale-Trading' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    timeout-minutes: 15
     runs-on: ubuntu-24.04
     steps:
       - name: Verify private owning repository
