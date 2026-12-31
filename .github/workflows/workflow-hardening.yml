@@ -1,0 +1,23 @@
+name: Workflow hardening
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - ".github/workflows/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-hardening-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hardening:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: kernscale/delivery-workflows/.github/workflows/workflow-hardening.yml@933a74918584126fa43720ff5f9889b2657026b6
