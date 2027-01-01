@@ -1,4 +1,6 @@
-# Kernscale Trading Hub
+# Open Renascent
+
+Open Renascent Technologies is a distributed, community-driven quantitative finance research initiative. This repository is the public contribution hub for our open-source trading research application. We welcome reproducible research, transparent methodology, peer review and contributions to the engineering work.
 
 Open-source application code, licensed under [MIT](LICENSE). Start with
 [CONTRIBUTING.md](CONTRIBUTING.md) to propose a change, and use [SECURITY.md](SECURITY.md)

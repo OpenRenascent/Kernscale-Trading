@@ -26,7 +26,7 @@ def validate(app, state):
     require(set(app['services']) == {'app', 'queue', 'scheduler'}, 'Exact app services required')
     require(set(state['services']) == {'postgres', 'redis'}, 'Exact external state services required')
     image = app['services']['app']['image']
-    require(re.fullmatch(r'ghcr\.io/kernscale/kernscale-trading@sha256:[a-f0-9]{64}', image), 'Immutable literal app image required')
+    require(re.fullmatch(r'ghcr\.io/openrenascent/kernscale-trading@sha256:[a-f0-9]{64}', image), 'Immutable literal app image required')
     for name, service in app['services'].items():
         require(service['image'] == image and service['user'] == '10001:10001', 'Shared nonroot app image required')
         require(service.get('read_only') is True, 'Read-only app filesystem required')
