@@ -7,7 +7,7 @@ have a separate security support commitment.
 
 ## Report a vulnerability privately
 
-Use GitHub's [Report a vulnerability](https://github.com/kernscale/Kernscale-Trading/security/advisories/new)
+Use GitHub's [Report a vulnerability](https://github.com/OpenRenascent/Kernscale-Trading/security/advisories/new)
 form. Do not disclose vulnerabilities, credentials or private research in public
 issues, pull requests, Actions logs or screenshots.
 

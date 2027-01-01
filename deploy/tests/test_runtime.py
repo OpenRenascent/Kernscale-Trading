@@ -19,7 +19,7 @@ class RuntimeTest(unittest.TestCase):
         redis = root / 'redis.conf'
         redis.write_text('appendonly yes\n')
         environment = {'PATH': os.environ['PATH'], 'HOME': os.environ['HOME'], 'SLOT': 'blue',
-                       'APP_IMAGE': 'ghcr.io/kernscale/kernscale-trading@sha256:' + 'a' * 64,
+                       'APP_IMAGE': 'ghcr.io/openrenascent/kernscale-trading@sha256:' + 'a' * 64,
                        'COMMIT_SHA': 'b' * 40, 'ROUTE_PRIORITY': '100', 'RUNTIME_ENV_FILE': str(runtime),
                        'POSTGRES_ENV_FILE': str(runtime), 'REDIS_CONFIG_FILE': str(redis),
                        'POSTGRES_IMAGE': 'postgres:17@sha256:' + 'c' * 64,
